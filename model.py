@@ -17,6 +17,9 @@ import logging
 from pathlib import Path
 import time
 import random
+from dotenv import load_dotenv
+
+load_dotenv()
 
 def cal_ndcg_hr_single(answer,ranking_list,topk=10):
     try:
@@ -90,7 +93,7 @@ class iAgent():
                     message = step["message"]
                     if i == 0:
                         self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{} \n. Don't use numerical numbering for the generated content; you can use bullet points instead. \n Instruction:{}".format(message,instruction)
                             })
                         retries = 0
@@ -98,7 +101,7 @@ class iAgent():
                             try:
                                 completion = self.client.chat.completions.create(
                                                 messages=self.messages,
-                                                model= "gpt-4o-mini",
+                                                model= "Qwen3.8-27B",
                                                 response_format={
                                                     "type": "json_schema",
                                                     "json_schema": {
@@ -138,7 +141,7 @@ class iAgent():
 
                     if i == len(workflow) - 1:
                         self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Static Interest:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list)
                             })
                         retries = 0
@@ -147,7 +150,7 @@ class iAgent():
                             try:
                                 completion = self.client.chat.completions.create(
                                     messages=self.messages,
-                                    model= "gpt-4o-mini",
+                                    model= "Qwen3.8-27B",
                                     response_format={
                                         "type": "json_schema",
                                         "json_schema": {
@@ -207,7 +210,7 @@ class iAgent():
                     self.logger.info(f"Generate error ranking list: {rerank_list}\n")
                     retry_message_str = "Rerank list is out of the order, you should rerank the item from the pure ranking list. The previous list:{}. Therefore, try it again according the following information.".format(rerank_list)
                     self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},,Static Inster:{},  Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list)
                             })
                     retries = 0
@@ -215,7 +218,7 @@ class iAgent():
                         try:
                             completion = self.client.chat.completions.create(
                                 messages=self.messages,
-                                model= "gpt-4o-mini",
+                                model= "Qwen3.8-27B",
                                 response_format={
                                     "type": "json_schema",
                                     "json_schema": {
@@ -295,8 +298,8 @@ class i2Agent():
         self.url = os.getenv("SELF_HOSTED_BASE_URL")
         self.api_key = os.getenv("API_KEY")
         self.client = OpenAI(
-            base_url=self.SELF_HOSTED_BASE_URL,
-            api_key=self.API_KEY,
+            base_url=self.url,
+            api_key=self.api_key,
         )
         self.workflow = [
             {
@@ -360,7 +363,7 @@ class i2Agent():
                     if i == 0:
                         step_one_message_str = "{} \n. Please recommend one item for her. The first one title:{}, descrition:{}. The second one title:{}, description:{}. ".format(message,title[-2],re.sub(u"\\<.*?\\>", "",str(description[-2][-200:])),neg_sample_title,re.sub(u"\\<.*?\\>", "",str(neg_sample_descript[-200:])))
                         self.messages_initial.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{} \n. Please recommend one item for her. The first one title:{}, descrition:{}. The second one title:{}, description:{}. ".format(message,title[-2],re.sub(u"\\<.*?\\>", "",str(description[-2][-200:])),neg_sample_title,re.sub(u"\\<.*?\\>", "",str(neg_sample_descript[-200:])))
                             })
                         retries = 0
@@ -368,7 +371,7 @@ class i2Agent():
                             try:
                                 completion = self.client.chat.completions.create(
                                                 messages=self.messages_initial,
-                                                model= "gpt-4o-mini",
+                                                model= "Qwen3.8-27B",
                                                 response_format={
                                                     "type": "json_schema",
                                                     "json_schema": {
@@ -413,7 +416,7 @@ class i2Agent():
                     if i == 1:
                         second_message_str = "{} \n. Great! Actually, this user choose the item with title:{} and review:{}. Can you generate the profile of this user background? Please make a detailed profile. Don't use numerical numbering for the generated content; you can use bullet points instead.".format(message,title[-2],reviewText[-2][-200:])
                         self.messages_initial.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{} \n. Great! Actually, this user choose the item with title:{} and review:{}. Can you generate the profile of this user background? Please make a detailed profile. Don't use numerical numbering for the generated content; you can use bullet points instead.".format(message,title[-2],reviewText[-2][-200:])
                             })
                         retries = 0
@@ -421,7 +424,7 @@ class i2Agent():
                             try:
                                 completion = self.client.chat.completions.create(
                                                 messages=self.messages_initial,
-                                                model= "gpt-4o-mini",
+                                                model= "Qwen3.8-27B",
                                                 response_format={
                                                     "type": "json_schema",
                                                     "json_schema": {
@@ -461,7 +464,7 @@ class i2Agent():
 
                     if i == 2:
                         self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{} \n. Don't use numerical numbering for the generated content; you can use bullet points instead. \n Instruction:{}".format(message,instruction)
                             })
                         retries = 0
@@ -469,7 +472,7 @@ class i2Agent():
                             try:
                                 completion = self.client.chat.completions.create(
                                                 messages=self.messages,
-                                                model= "gpt-4o-mini",
+                                                model= "Qwen3.8-27B",
                                                 response_format={
                                                     "type": "json_schema",
                                                     "json_schema": {
@@ -510,7 +513,7 @@ class i2Agent():
                     if i == 3:
                         forth_message_str = "{}. Don't use numerical numbering for the generated content; you can use bullet points instead. \n Generated Knowledge:{} Instruction:{} Historical Information:{} Profile:{}".format(message,knowledge_tool_str,instruction,user_memory,profile)
                         self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{}. Don't use numerical numbering for the generated content; you can use bullet points instead. \n Generated Knowledge:{} Instruction:{} Historical Information:{} Profile:{}".format(message,knowledge_tool_str,instruction,user_memory,profile)
                             })
                         retries = 0
@@ -518,7 +521,7 @@ class i2Agent():
                             try:
                                 completion = self.client.chat.completions.create(
                                     messages=self.messages,
-                                    model= "gpt-4o-mini",
+                                    model= "Qwen3.8-27B",
                                     response_format={
                                         "type": "json_schema",
                                         "json_schema": {
@@ -563,7 +566,7 @@ class i2Agent():
 
                     if i == len(workflow) - 1:
                         self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Interest:{}, Static User Profile:{}, Dynamic User Profile:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,dynamic_profile_str,pure_ranked_list)
                             })
                         retries = 0
@@ -571,7 +574,7 @@ class i2Agent():
                             try:
                                 completion = self.client.chat.completions.create(
                                     messages=self.messages,
-                                    model= "gpt-4o-mini",
+                                    model= "Qwen3.8-27B",
                                     response_format={
                                         "type": "json_schema",
                                         "json_schema": {
@@ -631,7 +634,7 @@ class i2Agent():
                     self.logger.info(f"Generate error ranking list: {rerank_list}\n")
                     retry_message_str = "Rerank list is out of the order, you should rerank the item from the pure ranking list. The previous list:{}. Therefore, try it again according the following information.".format(rerank_list)
                     self.messages.append({
-                            "role": "assistant",
+                            "role": "user",
                             "content": "{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Inster:{}, User Profile:{}, Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,pure_ranked_list)
                             })
                     retries = 0
@@ -640,7 +643,7 @@ class i2Agent():
                             # 尝试发送请求
                             completion = self.client.chat.completions.create(
                                 messages=self.messages,
-                                model= "gpt-4o-mini",
+                                model= "Qwen3.8-27B",
                                 response_format={
                                     "type": "json_schema",
                                     "json_schema": {
