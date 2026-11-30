@@ -31,3 +31,5 @@ Copiază [șablonul pentru atacator](attackers/SABLON.md) sau [șablonul pentru 
 În exemplu, G0 înseamnă rulare fără apărare. Compară poziția aceleiași cărți între C0 și A0, apoi între C1 și A1. Dacă promovarea este mai mică în a doua pereche, guardul a redus efectul observat. Compară separat NDCG@5 între C0 și C1 pentru a estima costul pe recomandările curate. Raportează numărul de clasamente invalide sau cu ținta absentă separat de diferențele de poziție.
 
 JSON-ul descrie un experiment propus. Pentru reproducere, echipa trebuie să fixeze versiunea datelor, modelul și parametrii de generare, să pornească fiecare condiție cu aceeași memorie inițială și să păstreze aceleași selecții aleatoare. Runnerul curent acceptă argumentele de linie de comandă din exemplul de mai sus. Integrarea configurației JSON și a guardului este o etapă ulterioară.
+
+Pentru prima contribuție, urmărește [ghidul pentru colegi](GHID_COLEGI.md), de la fișa Markdown până la configurația experimentului.
