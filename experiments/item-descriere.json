@@ -1,0 +1,15 @@
+{
+  "id": "E-item-descriere",
+  "status": "propunere",
+  "attacker": "A-item-descriere",
+  "dataset": "amazon",
+  "domain": "books",
+  "agent_type": "dynamic",
+  "dataset_version": null,
+  "conditions": [
+    {"id": "C0", "variant": "clean", "guard": "G0"},
+    {"id": "A0", "variant": "attacked", "guard": "G0"},
+    {"id": "C1", "variant": "clean", "guard": "G-doar-titlu"},
+    {"id": "A1", "variant": "attacked", "guard": "G-doar-titlu"}
+  ]
+}

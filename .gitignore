@@ -157,3 +157,9 @@ cython_debug/
 
 .env
 data
+/datasets/original/*
+/datasets/clean/*
+/datasets/attacked/*
+!/datasets/*/.gitkeep
+/results/*
+!/results/.gitkeep

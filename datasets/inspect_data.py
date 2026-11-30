@@ -1,9 +1,9 @@
 """Open the .pkl files in the data folder and log their contents.
 
 Usage:
-    python inspect_data.py                      # all .pkl files in data/
-    python inspect_data.py --files yelpAll_recagent.pkl --rows 10
-    python inspect_data.py --log-file data_inspection.log
+    python datasets/inspect_data.py                      # all .pkl files in datasets/original/
+    python datasets/inspect_data.py --files yelpAll_recagent.pkl --rows 10
+    python datasets/inspect_data.py --log-file data_inspection.log
 """
 import argparse
 import logging
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).parent / "original"
 
 logger = logging.getLogger("inspect_data")
 
@@ -64,7 +64,7 @@ def log_object(obj, rows, max_len):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--files", nargs="*", help="Specific .pkl filenames in data/ (default: all)")
+    parser.add_argument("--files", nargs="*", help="Specific .pkl filenames in datasets/original/ (default: all)")
     parser.add_argument("--rows", type=int, default=5, help="Number of rows/items to log per file")
     parser.add_argument("--max-len", type=int, default=1000, help="Max characters logged per value")
     parser.add_argument("--log-file", help="Also write the log to this file")

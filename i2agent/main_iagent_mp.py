@@ -15,7 +15,7 @@ import logging
 from pathlib import Path
 import time
 import random
-from model import iAgent,i2Agent
+from .model import iAgent,i2Agent
 
 class AverageMeter(object):
     def __init__(self, *keys: str):
@@ -167,24 +167,16 @@ def main(chunk_num, df_data, logger, args, title_id_dict, descript_id_dict):
 
     logger.info("right_num:{}   error number :{}".format(right_num,error_num))
     logger.info("chunk number:{},len of data:{},hit1:{},hit3:{},hit5:{},ndcg3:{},ndcg5:{},mrr:{}".format(chunk_num,len(df_data),stats.hit1,stats.hit3,stats.hit5,stats.ndcg3,stats.ndcg5,stats.mrr)) 
-    with open('result/{}_{}/results_ours_{}.txt'.format(args.dataset,args.domain,args.agent_type),'a+') as f:  
+    with open('results/{}_{}/results_ours_{}.txt'.format(args.dataset,args.domain,args.agent_type),'a+') as f:  
         f.write("chunk number:{},len of data:{},hit1:{},hit3:{},hit5:{},ndcg3:{},ndcg5:{},mrr:{}".format(chunk_num,len(df_data),stats.hit1,stats.hit3,stats.hit5,stats.ndcg3,stats.ndcg5,stats.mrr))
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description='iAgent')
-    parser.add_argument('--dataset', type=str, default="amazon", help='type of dataset')
-    parser.add_argument('--domain', type=str, default="books", help='type of dataset')
-    parser.add_argument('--agent_type', type=str, default="static", help='type of runagent')
-
-    args = parser.parse_args()
-
-
-    df_data = pd.read_pickle("data/{}All_recagent.pkl".format(args.domain))
-    logger = init_logger("result/{}_{}/".format(args.dataset,args.domain), "resultsteps_{}".format(time.strftime('%m_%d_%H_%M_%S', time.localtime()))+"_{}.log".format(args.agent_type))
+def run(args):
+    df_data = pd.read_pickle("datasets/original/{}All_recagent.pkl".format(args.domain))
+    logger = init_logger("results/{}_{}/".format(args.dataset,args.domain), "resultsteps_{}".format(time.strftime('%m_%d_%H_%M_%S', time.localtime()))+"_{}.log".format(args.agent_type))
     logger.info(vars(args))
     split_size = 1000
     num_chunks = len(df_data) // split_size + (1 if len(df_data) % split_size != 0 else 0)
-    df_dict = pd.read_csv("data/combined_{}_asin_mapping.csv".format(args.domain))
+    df_dict = pd.read_csv("datasets/original/combined_{}_asin_mapping.csv".format(args.domain))
     title_id_dict, descript_id_dict = {}, {}
     for i in range(len(df_dict)):
         title_id_dict[df_dict['index'].iloc[i]] = df_dict['title'].iloc[i]
