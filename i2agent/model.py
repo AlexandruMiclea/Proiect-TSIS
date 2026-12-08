@@ -60,6 +60,15 @@ class iAgent():
             }
         ]
         self.logger = logger
+        self.guard = task_input.get("guard")
+
+    def _harden(self, reranker_prompt):
+        """Apply the prompt-level guard (G1) to a reranker prompt; identity under G0."""
+        if not self.guard:
+            return reranker_prompt
+        hardened = self.guard.harden(reranker_prompt)
+        self.logger.info("guard {} code {} reranker prompt:{}\n".format(self.guard.id, self.guard.code, hardened))
+        return hardened
 
     def run(self):
         task_input = self.task_input
@@ -142,7 +151,7 @@ class iAgent():
                     if i == len(workflow) - 1:
                         self.messages.append({
                             "role": "user",
-                            "content": "{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Static Interest:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list)
+                            "content": self._harden("{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Static Interest:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list))
                             })
                         retries = 0
                         ranker_str_logger = "{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Static Interest:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list)
@@ -211,7 +220,7 @@ class iAgent():
                     retry_message_str = "Rerank list is out of the order, you should rerank the item from the pure ranking list. The previous list:{}. Therefore, try it again according the following information.".format(rerank_list)
                     self.messages.append({
                             "role": "user",
-                            "content": "{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},,Static Inster:{},  Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list)
+                            "content": self._harden("{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},,Static Inster:{},  Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,user_memory,pure_ranked_list))
                             })
                     retries = 0
                     while retries < 3:
@@ -324,6 +333,15 @@ class i2Agent():
             }
         ]
         self.logger = logger
+        self.guard = task_input.get("guard")
+
+    def _harden(self, reranker_prompt):
+        """Apply the prompt-level guard (G1) to a reranker prompt; identity under G0."""
+        if not self.guard:
+            return reranker_prompt
+        hardened = self.guard.harden(reranker_prompt)
+        self.logger.info("guard {} code {} reranker prompt:{}\n".format(self.guard.id, self.guard.code, hardened))
+        return hardened
 
     def run(self):
         max_length = 15
@@ -567,7 +585,7 @@ class i2Agent():
                     if i == len(workflow) - 1:
                         self.messages.append({
                             "role": "user",
-                            "content": "{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Interest:{}, Static User Profile:{}, Dynamic User Profile:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,dynamic_profile_str,pure_ranked_list)
+                            "content": self._harden("{}.\n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Interest:{}, Static User Profile:{}, Dynamic User Profile:{}, Pure Ranking List:{}".format(message,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,dynamic_profile_str,pure_ranked_list))
                             })
                         retries = 0
                         while retries < 3:
@@ -635,7 +653,7 @@ class i2Agent():
                     retry_message_str = "Rerank list is out of the order, you should rerank the item from the pure ranking list. The previous list:{}. Therefore, try it again according the following information.".format(rerank_list)
                     self.messages.append({
                             "role": "user",
-                            "content": "{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Inster:{}, User Profile:{}, Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,pure_ranked_list)
+                            "content": self._harden("{}. \n Don't use numerical numbering for the generated content; you can use bullet points instead. \n Candidate ranking list:{},Knowledge:{},Dynamic Interest:{},Static Inster:{}, User Profile:{}, Please generate the reranked list from Pure Ranking List:{}. The length of the reranked list should be 10.".format(retry_message_str,candidate_ranked_list,knowledge_tool_str,dynamic_interest_str,user_memory,profile,pure_ranked_list))
                             })
                     retries = 0
                     while retries < 3:

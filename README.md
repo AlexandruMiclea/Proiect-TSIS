@@ -22,7 +22,7 @@ Din rădăcina proiectului, instalează dependențele cu `pip install -r require
 python run.py --dataset amazon --domain books --agent_type dynamic
 ```
 
-Această comandă rulează i²Agent cu memorie dinamică și scrie în `results/amazon_books/`. Pentru varianta statică folosește `--agent_type static`. Configurațiile experimentale și guardurile sunt încă în etapa de proiectare.
+Această comandă rulează i²Agent cu memorie dinamică și scrie în `results/amazon_books/`. Pentru varianta statică folosește `--agent_type static`. Guardul se alege cu `--guard` (implicit `G0`, fără apărare). Este implementat [G1, întărirea promptului](guards/G1-intarire-prompt.md). Configurațiile experimentale sunt încă în etapa de proiectare.
 
 ## Cum propui un atacator sau un guard
 

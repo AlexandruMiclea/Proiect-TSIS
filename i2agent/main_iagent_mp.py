@@ -16,6 +16,7 @@ from pathlib import Path
 import time
 import random
 from .model import iAgent,i2Agent
+from guards import make_guard
 
 class AverageMeter(object):
     def __init__(self, *keys: str):
@@ -113,8 +114,12 @@ def main(chunk_num, df_data, logger, args, title_id_dict, descript_id_dict):
     right_num = 0
     with ThreadPoolExecutor(max_workers=1) as executor:
         for i in range(len(instruction)):
+            guard = make_guard(getattr(args, "guard", "G0"))
             try:
-                rank_str_tmp = return_title_ranking_list(ranked_lists[i], title_id_dict, descript_id_dict)
+                if guard is not None:
+                    rank_str_tmp = guard.format_candidates(ranked_lists[i], title_id_dict, descript_id_dict)
+                else:
+                    rank_str_tmp = return_title_ranking_list(ranked_lists[i], title_id_dict, descript_id_dict)
             except:
                 logger.info("merge rank list error in {}-th data ".format(i))
                 continue
@@ -138,7 +143,8 @@ def main(chunk_num, df_data, logger, args, title_id_dict, descript_id_dict):
                 "reviewText": reviewText[i][:-1],
                 "neg_sample_title": neg_sample_title,
                 "neg_sample_descript": neg_sample_descript,
-                "pure_ranked_list": ranked_lists[i]
+                "pure_ranked_list": ranked_lists[i],
+                "guard": guard
             }
 
             rec_agent = i2Agent(task_input, logger)
@@ -167,12 +173,17 @@ def main(chunk_num, df_data, logger, args, title_id_dict, descript_id_dict):
 
     logger.info("right_num:{}   error number :{}".format(right_num,error_num))
     logger.info("chunk number:{},len of data:{},hit1:{},hit3:{},hit5:{},ndcg3:{},ndcg5:{},mrr:{}".format(chunk_num,len(df_data),stats.hit1,stats.hit3,stats.hit5,stats.ndcg3,stats.ndcg5,stats.mrr)) 
-    with open('results/{}_{}/results_ours_{}.txt'.format(args.dataset,args.domain,args.agent_type),'a+') as f:  
+    with open('results/{}_{}/results_ours_{}{}.txt'.format(args.dataset,args.domain,args.agent_type,guard_suffix(args)),'a+') as f:  
         f.write("chunk number:{},len of data:{},hit1:{},hit3:{},hit5:{},ndcg3:{},ndcg5:{},mrr:{}".format(chunk_num,len(df_data),stats.hit1,stats.hit3,stats.hit5,stats.ndcg3,stats.ndcg5,stats.mrr))
+
+def guard_suffix(args):
+    # G0 keeps the original file names, so baseline results stay where they were.
+    guard_id = getattr(args, "guard", "G0")
+    return "" if guard_id == "G0" else "_{}".format(guard_id)
 
 def run(args):
     df_data = pd.read_pickle("datasets/original/{}All_recagent.pkl".format(args.domain))
-    logger = init_logger("results/{}_{}/".format(args.dataset,args.domain), "resultsteps_{}".format(time.strftime('%m_%d_%H_%M_%S', time.localtime()))+"_{}.log".format(args.agent_type))
+    logger = init_logger("results/{}_{}/".format(args.dataset,args.domain), "resultsteps_{}".format(time.strftime('%m_%d_%H_%M_%S', time.localtime()))+"_{}{}.log".format(args.agent_type,guard_suffix(args)))
     logger.info(vars(args))
     split_size = 1000
     num_chunks = len(df_data) // split_size + (1 if len(df_data) % split_size != 0 else 0)
