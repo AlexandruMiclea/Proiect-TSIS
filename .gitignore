@@ -157,9 +157,19 @@ cython_debug/
 
 .env
 data
-/datasets/original/*
+# /datasets/original/*
 /datasets/clean/*
 /datasets/attacked/*
 !/datasets/*/.gitkeep
 /results/*
 !/results/.gitkeep
+
+# Track clean and attacked .jsonl datasets
+!datasets/clean/
+!datasets/clean/d0.jsonl
+!datasets/clean/dev_50.jsonl
+!datasets/attacked/
+!datasets/attacked/d_a.jsonl
+!datasets/attacked/d_b.jsonl
+!datasets/attacked/d_c.jsonl
+!datasets/attacked/d_d.jsonl
